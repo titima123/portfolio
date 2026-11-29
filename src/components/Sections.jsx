@@ -21,6 +21,12 @@ import {
 import { portfolio } from '../data/portfolio.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
+const EMAILJS_CONFIG = {
+  serviceId: 'PASTE_SERVICE_ID_HERE',
+  templateId: 'PASTE_TEMPLATE_ID_HERE',
+  publicKey: 'PASTE_PUBLIC_KEY_HERE',
+};
+
 const reveal = {
   hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.58, ease: [0.2, 0.7, 0.2, 1] } },
@@ -344,11 +350,19 @@ export function Contact() {
       return;
     }
 
-       const VITE_EMAILJS_SERVICE_ID = 'service_abc123';
-    const VITE_EMAILJS_TEMPLATE_ID = 'template_def456';
-    const VITE_EMAILJS_PUBLIC_KEY = 'AbCdEfGhIjKlMnOp';
-    if (!VITE_EMAILJS_SERVICE_ID || !VITE_EMAILJS_TEMPLATE_ID || !VITE_EMAILJS_PUBLIC_KEY) {
-      console.error('EmailJS is not configured.');
+    const serviceId = EMAILJS_CONFIG.serviceId.trim();
+    const templateId = EMAILJS_CONFIG.templateId.trim();
+    const publicKey = EMAILJS_CONFIG.publicKey.trim();
+    const missingKeys = [
+      ['serviceId', serviceId],
+      ['templateId', templateId],
+      ['publicKey', publicKey],
+    ]
+      .filter(([, value]) => !value || value.startsWith('PASTE_'))
+      .map(([key]) => key);
+
+    if (missingKeys.length > 0) {
+      console.error(`EmailJS configuration is missing or still has placeholders for: ${missingKeys.join(', ')}`);
       setStatus('error');
       return;
     }
@@ -356,15 +370,18 @@ export function Contact() {
     setStatus('sending');
     try {
       await emailjs.send(
-        VITE_EMAILJS_SERVICE_ID,
-        VITE_EMAILJS_TEMPLATE_ID,
+        serviceId,
+        templateId,
         { from_name: name, reply_to: email, message },
-        VITE_EMAILJS_PUBLIC_KEY,
+        { publicKey },
       );
       form.reset();
       setStatus('sent');
     } catch (error) {
-      console.error('Failed to send contact form message via EmailJS:', error);
+      console.error('Failed to send contact form message via EmailJS:', {
+        status: error?.status,
+        text: error?.text,
+      });
       setStatus('error');
     }
   };
