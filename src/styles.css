@@ -246,6 +246,7 @@ button { color: inherit; }
 .contact-form input:focus, .contact-form textarea:focus { border-color: rgba(183,163,255,.55); box-shadow: 0 0 0 3px rgba(183,163,255,.08); }
 .form-submit { width: 100%; min-height: 43px; }
 .form-note { margin: -7px 0 0; color: #716c7b; font-size: 9px; text-align: center; }
+.contact-honeypot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
 .footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 17px 10px; padding-top: 22px; padding-bottom: 24px; border-top: 1px solid var(--line); }
 .footer-brand { min-width: 0; }
 .footer-center { color: #797484; font-size: 9px; text-align: center; }

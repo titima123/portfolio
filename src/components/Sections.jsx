@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import emailjs from '@emailjs/browser';
 import {
   ArrowDown,
   ArrowDownRight,
@@ -319,18 +320,51 @@ export function Journey() {
 
 export function Contact() {
   const { t } = useLanguage();
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState('idle');
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    if (status !== 'sent') return undefined;
+    const timeoutId = window.setTimeout(() => setStatus('idle'), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [status]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const message = formData.get('message');
-    const subject = encodeURIComponent(`${t('emailSubject')} ${name}`);
-    const body = encodeURIComponent(`${t('fromLabel')}: ${name} (${email})\n\n${message}`);
-    window.location.href = `mailto:${portfolio.email}?subject=${subject}&body=${body}`;
-    setSent(true);
+    if (status === 'sending') return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    if (formData.get('company')) return;
+
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+      setStatus('error');
+      return;
+    }
+
+    const { VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY } = import.meta.env;
+    if (!VITE_EMAILJS_SERVICE_ID || !VITE_EMAILJS_TEMPLATE_ID || !VITE_EMAILJS_PUBLIC_KEY) {
+      console.error('EmailJS is not configured. Set the required VITE_EMAILJS_* environment variables.');
+      setStatus('error');
+      return;
+    }
+
+    setStatus('sending');
+    try {
+      await emailjs.send(
+        VITE_EMAILJS_SERVICE_ID,
+        VITE_EMAILJS_TEMPLATE_ID,
+        { from_name: name, reply_to: email, message },
+        VITE_EMAILJS_PUBLIC_KEY,
+      );
+      form.reset();
+      setStatus('sent');
+    } catch (error) {
+      console.error('Failed to send contact form message via EmailJS:', error);
+      setStatus('error');
+    }
   };
 
   return (
@@ -346,14 +380,27 @@ export function Contact() {
           <div className="contact-decoration"><span>{t('contactDecorationFirst')}</span><span>{t('contactDecorationSecond')}</span><span className="gradient-text">{t('contactDecorationThird')}</span><ArrowDown size={19} /></div>
         </Reveal>
         <Reveal className="contact-form-wrap" delay={0.1}>
-          <form className="contact-form" onSubmit={handleSubmit}>
+          <form
+            className="contact-form"
+            noValidate
+            onSubmit={handleSubmit}
+            onChange={() => {
+              if (status === 'error') setStatus('idle');
+            }}
+          >
             <div className="form-heading"><span>{t('formHeading')}</span><Sparkles size={16} /></div>
+            <div className="contact-honeypot">
+              <input name="company" type="text" tabIndex={-1} aria-hidden="true" autoComplete="off" />
+            </div>
             <div className="form-row">
               <label>{t('nameLabel')}<input name="name" type="text" placeholder={t('namePlaceholder')} autoComplete="name" required /></label>
               <label>{t('emailLabel')}<input name="email" type="email" placeholder={t('emailPlaceholder')} autoComplete="email" required /></label>
             </div>
             <label>{t('messageLabel')}<textarea name="message" rows="5" placeholder={t('messagePlaceholder')} required /></label>
-            <button className="button button-primary form-submit" type="submit">{sent ? t('openingEmail') : t('sendMessage')} <Send size={15} /></button>
+            <button className="button button-primary form-submit" type="submit" disabled={status === 'sending'}>
+              {t(status === 'idle' ? 'sendMessage' : status === 'sending' ? 'sendingMessage' : status === 'sent' ? 'messageSent' : 'sendError')}
+              <Send size={15} />
+            </button>
             <p className="form-note">{t('formNote')}</p>
           </form>
         </Reveal>
