@@ -343,10 +343,11 @@ export function Contact() {
       setStatus('error');
       return;
     }
-
-    const { VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY } = import.meta.env;
+    const VITE_EMAILJS_SERVICE_ID = 'service_xxxxx';
+    const VITE_EMAILJS_TEMPLATE_ID = 'template_xxxxx';
+    const VITE_EMAILJS_PUBLIC_KEY = 'xxxxxxxxxxxx';
     if (!VITE_EMAILJS_SERVICE_ID || !VITE_EMAILJS_TEMPLATE_ID || !VITE_EMAILJS_PUBLIC_KEY) {
-      console.error('EmailJS is not configured. Set the required VITE_EMAILJS_* environment variables.');
+      console.error('EmailJS is not configured.');
       setStatus('error');
       return;
     }
