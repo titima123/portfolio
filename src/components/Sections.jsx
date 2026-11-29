@@ -22,9 +22,9 @@ import { portfolio } from '../data/portfolio.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 const EMAILJS_CONFIG = {
-  serviceId: 'PASTE_SERVICE_ID_HERE',
-  templateId: 'PASTE_TEMPLATE_ID_HERE',
-  publicKey: 'PASTE_PUBLIC_KEY_HERE',
+  serviceId: 'service_l5zwbdq',
+  templateId: 'template_xofdctk',
+  publicKey: 'co6KZBFfeC5npt879',
 };
 
 const reveal = {
