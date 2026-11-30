@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 import {
   ArrowDown,
   ArrowDownRight,
@@ -90,12 +89,23 @@ function TypingRole() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const phrases = t('roles');
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
   const [phraseIndex, setPhraseIndex] = useState(0);
-  const [text, setText] = useState(prefersReducedMotion ? phrases[0] : '');
+  const [text, setText] = useState(prefersReducedMotion || isMobile ? phrases[0] : '');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (prefersReducedMotion) return undefined;
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const updateMobile = () => setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener('change', updateMobile);
+    return () => mediaQuery.removeEventListener('change', updateMobile);
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isMobile) {
+      setText(phrases[0]);
+      return undefined;
+    }
     const phrase = phrases[phraseIndex];
     const finished = text === phrase;
     const timeout = window.setTimeout(() => {
@@ -109,7 +119,7 @@ function TypingRole() {
       }
     }, finished && !deleting ? 1500 : deleting ? 38 : 72);
     return () => window.clearTimeout(timeout);
-  }, [deleting, phraseIndex, phrases, prefersReducedMotion, text]);
+  }, [deleting, phraseIndex, phrases, prefersReducedMotion, isMobile, text]);
 
   return (
     <span className="typing-line" aria-label={phrases[0]}>
@@ -127,8 +137,10 @@ function HeroPortrait() {
       <div className="portrait-frame-wrap">
         <div className="portrait-frame">
           <motion.img
-            src="/WhatsApp%20Image%202026-11-29%20at%2021.50.35.jpeg"
+            src="/fatima-portrait.webp"
             alt={t('portraitAlt')}
+            width="900"
+            height="900"
             fetchPriority="high"
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
             whileInView={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
@@ -259,7 +271,14 @@ export function Projects() {
         {portfolio.projects.map((project, index) => (
           <Reveal className={`project-card project-card-${index + 1}`} key={project.name} delay={index * 0.09}>
             <div className="project-preview">
-              <img src={project.image} alt={`${project.name} project preview`} loading="lazy" />
+              <img
+                src={project.image}
+                alt={`${project.name} project preview`}
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <div className="project-content">
               <span className="project-number">{project.number}</span>
@@ -372,7 +391,8 @@ export function Contact() {
 
     setStatus('sending');
     try {
-      await emailjs.send(
+      const { send } = await import('@emailjs/browser');
+      await send(
         serviceId,
         templateId,
         { from_name: name, reply_to: email, message },

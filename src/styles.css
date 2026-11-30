@@ -84,7 +84,7 @@ button { color: inherit; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #b9b3c9; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(183,163,255,.68); }
 .pulse-dot { animation: pulse 2.2s ease-in-out infinite; }
-@keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(183,163,255,.11), 0 0 16px rgba(183,163,255,.75); } }
+@keyframes pulse { 50% { transform: scale(1.35); opacity: .68; } }
 .hero-copy h1 { margin: 28px 0 17px; font-family: var(--font-display); font-size: clamp(46px, 6vw, 75px); font-weight: 600; letter-spacing: -.069em; line-height: .99; }
 .hero-copy h1 .gradient-text { display: inline-block; padding-bottom: 5px; }
 .hero-role { display: flex; min-height: 24px; align-items: center; gap: 10px; color: #d8d1e8; font-family: var(--font-display); font-size: 16px; font-weight: 500; }
@@ -129,7 +129,7 @@ button { color: inherit; }
 .hero-side-note i { width: 1px; height: 25px; background: var(--line-strong); }
 .freelance-status { display: inline-flex; min-height: 30px; align-items: center; justify-self: center; gap: 8px; padding: 5px 12px; border: 1px solid rgba(38,54,74,.13); border-radius: 999px; background: rgba(255,255,255,.78); color: #536276; font-size: 9px; font-weight: 500; }
 .availability-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #27A36A; box-shadow: 0 0 0 0 rgba(39,163,106,.35); animation: availability-pulse 1.8s ease-out infinite; }
-@keyframes availability-pulse { 50% { box-shadow: 0 0 0 5px rgba(39,163,106,.12); } }
+@keyframes availability-pulse { 50% { transform: scale(1.35); opacity: .72; } }
 .scroll-cue { position: absolute; z-index: 2; bottom: 36px; left: 0; display: flex; align-items: center; gap: 10px; color: var(--dim); font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: .12em; }
 .scroll-cue svg { color: var(--accent); animation: down 1.8s ease-in-out infinite; }
 @keyframes down { 50% { transform: translateY(4px); } }
@@ -527,6 +527,27 @@ body * { color: #26364A !important; }
   .section-block { padding-inline: 16px; }
 }
 @media (max-width: 768px) {
+  .site-vanta-background { display: none; }
+  .ambient { filter: none; }
+  .nav-bar, .mobile-menu {
+    background: #FFFFFF;
+    backdrop-filter: none;
+  }
+  .hero-section, .section-block, .stats-grid, .skill-card, .project-card,
+  .timeline-card, .education-card, .contact-form-wrap {
+    background: #FFFFFF;
+  }
+  .hero-section, .section-block, .stats-grid, .skill-card, .project-card,
+  .timeline-card, .education-card, .contact-form-wrap {
+    box-shadow: none;
+  }
+  .pulse-dot, .typing-caret, .availability-dot, .scroll-cue svg,
+  .sparkle-one, .sparkle-two {
+    animation: none;
+  }
+  .project-preview img, .project-card:hover .project-preview img {
+    filter: none;
+  }
   .hero-section {
     min-height: initial;
     grid-template-columns: 1fr;
