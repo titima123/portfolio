@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { MotionConfig, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar.jsx';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
@@ -14,118 +14,91 @@ const Footer = lazy(() => import('./components/Sections.jsx').then((module) => (
 function FogBackground() {
   const containerRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const updateEnabled = () => setEnabled(!mediaQuery.matches && !prefersReducedMotion);
-    updateEnabled();
-    mediaQuery.addEventListener('change', updateEnabled);
-    return () => mediaQuery.removeEventListener('change', updateEnabled);
-  }, [prefersReducedMotion]);
+    if (prefersReducedMotion || !containerRef.current) return undefined;
 
-  useEffect(() => {
-    if (!enabled || !containerRef.current) return undefined;
-
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d', { alpha: true });
-    if (!context) return undefined;
-    containerRef.current.appendChild(canvas);
-
-    let width = 0;
-    let height = 0;
-    let frameId = 0;
-    let lastFrame = 0;
-    let heroVisible = true;
     let disposed = false;
-    const particles = Array.from({ length: 18 }, (_, index) => ({
-      x: (index * 137.5) % 1,
-      y: (index * 83.7) % 1,
-      radius: 180 + (index % 5) * 45,
-      vx: (index % 2 ? 1 : -1) * (0.00004 + (index % 4) * 0.00001),
-      vy: (0.000018 + (index % 3) * 0.000012),
-    }));
+    let effect;
+    let visible = true;
+    let initialized = false;
+    let observer;
 
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.floor(width * pixelRatio);
-      canvas.height = Math.floor(height * pixelRatio);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    const destroy = () => {
+      if (!effect) return;
+      effect.destroy();
+      effect = undefined;
+      initialized = false;
     };
 
-    const draw = (time) => {
-      if (disposed || document.hidden || !heroVisible) {
-        frameId = 0;
-        return;
-      }
-      if (time - lastFrame < 1000 / 30) {
-        frameId = window.requestAnimationFrame(draw);
-        return;
-      }
-      lastFrame = time;
-      context.clearRect(0, 0, width, height);
-      context.fillStyle = '#F4F5F7';
-      context.fillRect(0, 0, width, height);
+    const initialize = async () => {
+      if (disposed || initialized || document.hidden || !visible || !containerRef.current) return;
+      initialized = true;
+      try {
+        const [vantaModule, threeModule] = await Promise.all([
+          import('vanta/dist/vanta.fog.min'),
+          import('three'),
+        ]);
 
-      particles.forEach((particle, index) => {
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        if (particle.x > 1.2) particle.x = -0.2;
-        if (particle.x < -0.2) particle.x = 1.2;
-        if (particle.y > 1.2) particle.y = -0.2;
+        if (disposed || document.hidden || !visible || !containerRef.current) return;
 
-        const x = particle.x * width;
-        const y = particle.y * height;
-        const gradient = context.createRadialGradient(x, y, 0, x, y, particle.radius);
-        gradient.addColorStop(0, index % 3 === 0 ? 'rgba(207,187,166,.18)' : 'rgba(141,157,182,.12)');
-        gradient.addColorStop(1, 'rgba(244,245,247,0)');
-        context.fillStyle = gradient;
-        context.beginPath();
-        context.arc(x, y, particle.radius, 0, Math.PI * 2);
-        context.fill();
-      });
-      frameId = window.requestAnimationFrame(draw);
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        effect = vantaModule.default({
+          el: containerRef.current,
+          THREE: threeModule,
+          highlightColor: 0xcfbba6,
+          midtoneColor: 0x33130f,
+          lowlightColor: 0xff5f00,
+          baseColor: 0xc0c0c0,
+          blurFactor: 0.67,
+          speed: isMobile ? 2.8 : 4.9,
+          zoom: 1.1,
+          mouseControls: !isMobile,
+          touchControls: !isMobile,
+          gyroControls: false,
+          minHeight: 200,
+          minWidth: 200,
+          scale: 1,
+          scaleMobile: 0.8,
+        });
+      } catch (error) {
+        initialized = false;
+        if (!disposed) {
+          console.error('Unable to initialize the Vanta FOG page background.', error);
+        }
+      }
     };
 
     const start = () => {
-      if (!frameId && !document.hidden && heroVisible) frameId = window.requestAnimationFrame(draw);
+      if (!initialized) initialize();
     };
-    const stop = () => {
-      if (frameId) window.cancelAnimationFrame(frameId);
-      frameId = 0;
-    };
+    const stop = () => destroy();
     const visibilityHandler = () => {
-      stop();
-      if (!document.hidden) start();
+      if (document.hidden) stop();
+      else if (visible) start();
     };
-    const heroObserver = new IntersectionObserver(([entry]) => {
-      heroVisible = entry.isIntersecting;
-      stop();
-      if (heroVisible) start();
-    });
-    const hero = document.querySelector('#home');
-    if (hero) heroObserver.observe(hero);
 
-    resize();
+    observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    }, { rootMargin: '100px 0px' });
+
+    const hero = document.querySelector('#home');
+    if (hero) observer.observe(hero);
+
     start();
-    window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', visibilityHandler);
 
     return () => {
       disposed = true;
       stop();
-      heroObserver.disconnect();
-      window.removeEventListener('resize', resize);
+      observer?.disconnect();
       document.removeEventListener('visibilitychange', visibilityHandler);
-      canvas.remove();
     };
-  }, [enabled]);
+  }, [prefersReducedMotion]);
 
-  return enabled ? <div className="site-vanta-background" ref={containerRef} aria-hidden="true" /> : null;
+  return <div className="site-vanta-background" ref={containerRef} aria-hidden="true" />;
 }
 
 export default function App() {

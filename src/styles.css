@@ -527,8 +527,6 @@ body * { color: #26364A !important; }
   .section-block { padding-inline: 16px; }
 }
 @media (max-width: 768px) {
-  .site-vanta-background { display: none; }
-  .ambient { filter: none; }
   .nav-bar, .mobile-menu {
     background: #FFFFFF;
     backdrop-filter: none;
