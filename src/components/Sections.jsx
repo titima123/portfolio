@@ -258,6 +258,9 @@ export function Projects() {
       <div className="projects-grid">
         {portfolio.projects.map((project, index) => (
           <Reveal className={`project-card project-card-${index + 1}`} key={project.name} delay={index * 0.09}>
+            <div className="project-preview">
+              <img src={project.image} alt={`${project.name} project preview`} loading="lazy" />
+            </div>
             <div className="project-content">
               <span className="project-number">{project.number}</span>
               <h3>{project.name}<span className="project-arrow"><Code2 size={16} /></span></h3>
