@@ -31,21 +31,31 @@ const reveal = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.58, ease: [0.2, 0.7, 0.2, 1] } },
 };
 
+const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches;
+
 function Reveal({ children, className = '', delay = 0 }) {
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = isMobileViewport();
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
+  const variants = isMobile
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 0.58 } },
+      }
+    : reveal;
+
   return (
     <motion.div
       className={className}
-      variants={reveal}
+      variants={variants}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ ...reveal.visible.transition, delay }}
+      transition={{ ...variants.visible.transition, delay }}
     >
       {children}
     </motion.div>
@@ -131,6 +141,7 @@ function TypingRole() {
 function HeroPortrait() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = isMobileViewport();
 
   return (
     <div className="portrait-stage">
@@ -142,8 +153,8 @@ function HeroPortrait() {
             width="900"
             height="900"
             fetchPriority="high"
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
-            whileInView={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
+            initial={prefersReducedMotion ? false : isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            whileInView={prefersReducedMotion ? undefined : isMobile ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
           />
@@ -230,6 +241,7 @@ export function About() {
 export function Skills() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = isMobileViewport();
   const categoryKeys = { Frontend: 'frontend', Backend: 'backend', Tools: 'tools' };
   const captionKeys = { Frontend: 'frontendCaption', Backend: 'backendCaption', Tools: 'toolsCaption' };
 
@@ -247,8 +259,8 @@ export function Skills() {
                 <motion.span
                   className="skill-tag"
                   key={skill}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                  whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                  initial={prefersReducedMotion ? false : isMobile ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  whileInView={prefersReducedMotion ? undefined : isMobile ? { opacity: 1 } : { opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.05 * tagIndex + index * 0.06 }}
                 >{skill}</motion.span>

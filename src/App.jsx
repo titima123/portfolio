@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MotionConfig, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar.jsx';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
@@ -101,12 +101,27 @@ function FogBackground() {
   return <div className="site-vanta-background" ref={containerRef} aria-hidden="true" />;
 }
 
+function BackgroundLayer() {
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const updateViewport = () => setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener('change', updateViewport);
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  return isMobile
+    ? <div className="mobile-fog-background" aria-hidden="true" />
+    : <FogBackground />;
+}
+
 export default function App() {
   return (
     <LanguageProvider>
       <MotionConfig reducedMotion="user">
         <div className="site-shell">
-          <FogBackground />
+          <BackgroundLayer />
           <div className="ambient ambient-one" />
           <div className="ambient ambient-two" />
           <div className="site-content">

@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
   const { language, setLanguage, t } = useLanguage();
 
   const closeMenu = () => setMenuOpen(false);
@@ -64,9 +65,9 @@ export default function Navbar() {
         {menuOpen && (
           <motion.div
             className="mobile-menu md:hidden"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            initial={isMobile ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={isMobile ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={isMobile ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
           >
             {navigation.map((item) => (
