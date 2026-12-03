@@ -16,6 +16,7 @@ export const portfolio = {
       name: 'Rahiq',
       stack: ['React', 'JavaScript', 'CSS'],
       image: '/project-2.webp',
+      href: 'https://honey-rho-ochre.vercel.app/',
     },
     {
       number: '02',
@@ -34,12 +35,14 @@ export const portfolio = {
       name: 'Automobile E-commerce',
       stack: ['React', 'Bootstrap', 'CSS'],
       image: '/project-5.webp',
+      href: 'https://auto-three-gamma.vercel.app/',
     },
     {
       number: '05',
       name: 'DreamHouse',
       stack: ['HTML', 'CSS', 'Bootstrap'],
       image: 'project-1.webp',
+      href: 'https://house-7c86.vercel.app/',
     },
   ],
   experience: [

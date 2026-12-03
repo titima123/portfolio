@@ -194,7 +194,6 @@ export function Hero() {
         <div className="hero-art-footer">
           <span className="portrait-caption"><span>F.</span> {t('location')}</span>
           <div className="hero-side-note">
-            <span>01</span>
             <i aria-hidden="true" />
             <span className="hero-side-note-copy">{t('heroNote')}<br />{t('heroNoteLine2')}</span>
           </div>
@@ -280,25 +279,35 @@ export function Projects() {
     <section className="section-block page-width" id="projects">
       <Reveal><div className="projects-heading"><SectionTitle eyebrow={t('projectsEyebrow')} title={<>{t('projectsTitleStart')}<br /><span className="gradient-text">{t('projectsTitleEnd')}</span></>} copy={t('projectsCopy')} number="03" /><span className="project-count"><span>05</span> {t('projectCount')}</span></div></Reveal>
       <div className="projects-grid">
-        {portfolio.projects.map((project, index) => (
-          <Reveal className={`project-card project-card-${index + 1}`} key={project.name} delay={index * 0.09}>
-            <div className="project-preview">
-              <img
-                src={project.image}
-                alt={`${project.name} project preview`}
-                width="1200"
-                height="675"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div className="project-content">
-              <span className="project-number">{project.number}</span>
-              <h3>{project.name}<span className="project-arrow"><Code2 size={16} /></span></h3>
-              <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
-            </div>
-          </Reveal>
-        ))}
+        {portfolio.projects.map((project, index) => {
+          const projectCard = (
+            <>
+              <div className="project-preview">
+                <img
+                  src={project.image}
+                  alt={`${project.name} project preview`}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="project-content">
+                <span className="project-number">{project.number}</span>
+                <h3>{project.name}<span className="project-arrow"><Code2 size={16} /></span></h3>
+                <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
+              </div>
+            </>
+          );
+
+          return (
+            <Reveal className={`project-card project-card-${index + 1}`} key={project.name} delay={index * 0.09}>
+              {project.href
+                ? <a className="project-card-link" href={project.href} target="_blank" rel="noreferrer">{projectCard}</a>
+                : projectCard}
+            </Reveal>
+          );
+        })}
       </div>
       <Reveal className="project-bottom-note"><span>{t('projectCta')}</span><a className="text-link" href="#contact">{t('projectCtaLink')} <ArrowUpRight size={15} /></a></Reveal>
     </section>
